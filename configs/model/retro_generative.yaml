@@ -1,0 +1,45 @@
+_target_: src.models.RetroGenerativeModule
+
+graph_vocab: ${data.graph_vocab}
+
+sde: ???
+net: ???
+
+val_top_ks: [1, 3, 5, 10]
+test_top_ks: [1, 3, 5, 10, 20, 50, 100]
+
+sample_store: 
+  _target_: src.utils.sampling_store.ResultStore
+  _partial_: True
+  eval_skip_gen_null: True
+  forward_syn_cfg:
+    model_name: ${data.forward_syn_model}
+    pretrain_path: ${paths.pretrain_path}
+    batch_size: ${data.batch_size}
+
+
+
+# compile model for faster training with pytorch 2.0
+compile: False
+
+optimizer:
+  _target_: torch.optim.AdamW
+  _partial_: True
+  lr: 5e-4
+  weight_decay: 1e-12
+  amsgrad: True
+
+scheduler:
+  _target_: src.models.lr_scheduler.PolyNomialLRScheduler
+  _partial_: True
+  warmup_steps: 500
+  total_steps: ${trainer.max_steps}
+  lr: ${..optimizer.lr}
+  lr_end: 1e-5
+  warmup_init_lr: 1e-07
+  power: 0.3
+
+ckpt_path: null
+
+
+

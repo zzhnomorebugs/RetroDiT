@@ -1,0 +1,31 @@
+# Python
+__pycache__/
+*.py[cod]
+*.so
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Virtual envs
+.venv/
+venv/
+env/
+
+# Training artifacts
+logs/
+outputs/
+wandb/
+.hydra/
+checkpoints/
+
+# Data artifacts
+data/**/processed*
+data/**/*.pt
+data/**/*.pkl
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/
+
+# Local env files
+.env
