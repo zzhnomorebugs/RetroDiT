@@ -29,3 +29,5 @@ data/**/*.pkl
 
 # Local env files
 .env
+
+git.sh

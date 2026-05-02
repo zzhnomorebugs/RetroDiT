@@ -1,42 +1,54 @@
-# RetroDiT
+# RetroDiT: Order Matters in Retrosynthesis
 
-Official codebase for the ICML 2026 paper on RetroDiT.
+[![Venue: ICML 2026](https://img.shields.io/badge/Venue-ICML%202026-blue.svg)](https://icml.cc/)
+[![Python 3.11](https://img.shields.io/badge/python-3.11-blue.svg)](https://www.python.org/downloads/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+
+Official codebase for the ICML 2026 paper: **Order Matters in Retrosynthesis: Structure-aware Generation via Reaction-Center-Guided Discrete Flow Matching**.
 
 ## Overview
 
-This repository contains training and sampling code for retrosynthesis with diffusion transformers.
+RetroDiT is a structure-aware template-free framework that encodes the two-stage nature of chemical reactions as a positional inductive bias. By strategically placing reaction center atoms at the sequence head, we transform implicit chemical knowledge into explicit positional patterns.
+
+Coupled with **Discrete Flow Matching**, this approach decouples training from sampling, enabling highly efficient and accurate retrosynthesis.
+
+### Key Highlights
+
+- **State-of-the-Art Performance**: Achieves 61.2% Top-1 accuracy on USPTO-50k and 51.3% on the large-scale USPTO-Full using predicted reaction centers.
+- **Exceptional Upper Bound**: With oracle centers, performance reaches 71.1% (USPTO-50k) and 63.4% (USPTO-Full), surpassing foundation models trained on 10 billion reactions with a fraction of the data.
+- **Lightning Fast Sampling**: Enables generation in just 20–50 steps, compared to the 500 steps required by prior diffusion methods.
+- **Novel Architecture**: Introduces RetroDiT, a graph transformer backbone equipped with Rotary Position Embeddings (RoPE) to effectively capture structural priors.
 
 ## Repository Structure
 
-- `src/`: core training and evaluation entrypoints
-- `configs/`: Hydra configs for experiments, data, model, and runtime paths
-- `scripts/`: launch scripts for common experiment settings
-- `docs/`: setup, data, checkpoint, and reproducibility notes
+```text
+.
+├── src/          # Core training, sampling, and evaluation entrypoints
+├── configs/      # Hydra configurations for experiments, data, and models
+├── scripts/      # Ready-to-use launch scripts for common experiments
+└── docs/         # Detailed documentation (setup, data, reproducibility)
+```
 
 ## Quick Start
 
-### 1) Environment
+### 1. Environment Setup
 
-Use the provided environment script:
+We recommend conda for dependency consistency. Create and activate the environment:
 
 ```bash
 bash create_pytorch_env.sh retrodit
 conda activate retrodit
 ```
 
-If your environment name is not `retrodit`, activate your chosen environment explicitly.
+If you use a different environment name, activate it explicitly. See `docs/installation.md` for details.
 
-Detailed notes: `docs/installation.md`.
+### 2. Data Preparation
 
-### 2) Data Preparation
+Download and prepare datasets under `${PROJECT_ROOT}/data`, following the expected layout and filenames described in `docs/data_preparation.md`.
 
-Prepare dataset files under `${PROJECT_ROOT}/data` using the expected directory layout and filenames.
+### 3. Training
 
-Detailed notes: `docs/data_preparation.md`.
-
-### 3) Training
-
-Set required environment variables and launch one of the scripts:
+Set the variables expected by the launch scripts, then run the script for your dataset:
 
 ```bash
 export PROJECT_ROOT=/path/to/retro_icml2026_submission
@@ -50,27 +62,48 @@ export MASTER_PORT=6000
 bash scripts/grid_dit_model_scale_rc_all.sh
 ```
 
-More commands: `docs/training_and_sampling.md`.
+`scripts/grid_dit_model_scale_rc_all.sh` runs the USPTO-50k RC-all grid over model sizes. For USPTO-Full RC-all training, use `scripts/dit_uspto_full_rc_all.sh` with the same environment variables.
 
-### 4) Sampling / Prediction
+More options and Hydra overrides: `docs/training_and_sampling.md`.
 
-Sampling scripts require a checkpoint path:
+### 4. Sampling and Prediction
+
+Use the same distributed-related variables as in training, plus `CKPT_PATH`:
 
 ```bash
+export PROJECT_ROOT=/path/to/retro_icml2026_submission
+export CONDA_PATH=/path/to/miniconda3
+export NODE_COUNT=1
+export NODE_RANK=0
+export PROC_PER_NODE=1
+export MASTER_ADDR=127.0.0.1
+export MASTER_PORT=6000
 export CKPT_PATH=/path/to/model.ckpt
+
 bash scripts/dit_uspto_50k_rc_all_sampling_pred.sh
 ```
 
-Checkpoint notes: `docs/checkpoints_and_models.md`.
+Pre-trained checkpoints (when released): `docs/checkpoints_and_models.md`.
 
 ## Reproducibility
 
-See `docs/reproducibility.md` for experiment-to-script mapping and recommended overrides.
+See `docs/reproducibility.md` for the mapping from paper experiments to scripts and suggested hyperparameter overrides.
 
 ## Citation
 
-Citation will be added by the maintainers.
+If you use this code or our work, please cite:
+
+```bibtex
+@inproceedings{retrodit2026,
+  title={Order Matters in Retrosynthesis: Structure-aware Generation via Reaction-Center-Guided Discrete Flow Matching},
+  author={Anonymous Authors},
+  booktitle={Proceedings of the 43rd International Conference on Machine Learning (ICML)},
+  year={2026}
+}
+```
+
+Author details will be updated upon de-anonymization.
 
 ## License
 
-See `LICENSE`.
+This project is licensed under the MIT License; see the `LICENSE` file in the repository root.
