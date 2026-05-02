@@ -1,3 +1,7 @@
+> **IMPORTANT — Documentation disclaimer:** Supplementary documentation in this repository (including files under `docs/` and related auxiliary guides) was **produced with AI assistance** and is **still being double-checked** for accuracy and completeness. **The code is correct** and, **once the required datasets are downloaded and prepared**, the documented workflows **should run successfully**. We will **update this repository later this month** to streamline setup and make reproduction **easier**.
+
+---
+
 # RetroDiT: Order Matters in Retrosynthesis
 
 [![Venue: ICML 2026](https://img.shields.io/badge/Venue-ICML%202026-blue.svg)](https://icml.cc/)
@@ -89,7 +93,7 @@ Pre-trained checkpoints (when released): `docs/checkpoints_and_models.md`.
 
 See `docs/reproducibility.md` for the mapping from paper experiments to scripts and suggested hyperparameter overrides.
 
-## Citation
+<!-- ## Citation
 
 If you use this code or our work, please cite:
 
@@ -102,7 +106,7 @@ If you use this code or our work, please cite:
 }
 ```
 
-Author details will be updated upon de-anonymization.
+Author details will be updated upon de-anonymization. -->
 
 ## License
 
