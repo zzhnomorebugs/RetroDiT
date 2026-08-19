@@ -38,6 +38,7 @@ class BaseGenerativeModule(LightningModule):
         sample_store: partial[ResultStore],
         val_top_ks: list[int] = [1, 3],
         test_top_ks: list[int] = [1, 3, 5, 10],
+        sampling_seed: int | None = 42,
         ckpt_path = None,
         **kwargs,
     ):
@@ -52,6 +53,7 @@ class BaseGenerativeModule(LightningModule):
             assert 5 in val_top_ks, "val_top_ks must contain 5 for retrosynthesis metrics"
         self.val_top_ks  = val_top_ks
         self.test_top_ks = test_top_ks
+        self.sampling_seed = 42 if sampling_seed is None else sampling_seed
 
         self.val_store  = sample_store(top_ks=val_top_ks, test_round_trip=False)
         self.test_store = sample_store(top_ks=test_top_ks, test_round_trip=True)
@@ -275,7 +277,7 @@ class BaseGenerativeModule(LightningModule):
     
     def on_test_start(self):
         self.test_store.setup_device(self.device)
-        seed_everything(42 + self.global_rank, workers=True)
+        seed_everything(self.sampling_seed + self.global_rank, workers=True)
 
 
     def test_step(self, batch, batch_idx: int):
@@ -329,5 +331,4 @@ class BaseGenerativeModule(LightningModule):
                 },
             }
         return {"optimizer": optimizer}
-
 

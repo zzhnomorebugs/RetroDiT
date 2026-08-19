@@ -40,7 +40,7 @@ class USPTODataset(DatasetModule):
     @property
     def raw_file_names(self):
         if self.root.__contains__('50k'):
-            return ['uspto50k_train.csv', 'uspto50k_val.csv', 'uspto50k_test.csv']
+            return ['raw_train.csv', 'raw_val.csv', 'raw_test.csv']
         elif self.root.__contains__('full'):
             return ['raw_train.csv', 'raw_val.csv', 'raw_test.csv']
         else:
@@ -48,7 +48,11 @@ class USPTODataset(DatasetModule):
 
 
     def download(self):
-        raise NotImplementedError()
+        expected_paths = '\n'.join(self.split_paths)
+        raise FileNotFoundError(
+            'USPTO raw data is missing. Place the train, validation, and test '
+            f'CSV files at:\n{expected_paths}'
+        )
 
 
     def process(self):

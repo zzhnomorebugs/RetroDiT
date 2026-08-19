@@ -1,8 +1,9 @@
 from omegaconf import DictConfig
 from functools import partial
-from typing import Optional, Sequence, Union
+from typing import Mapping, Optional, Sequence, Union
 
-from torch.utils.data import DataLoader
+import torch.distributed as dist
+from torch.utils.data import DataLoader, DistributedSampler
 import lightning.pytorch as pl
 
 from .dataset import DatasetModule
@@ -29,6 +30,7 @@ class DataModule(pl.LightningDataModule):
             val_top_ks: Sequence[int] = [1, 3],
             test_top_ks: Sequence[int] = [1, 3, 5, 10],
             perm_types: Union[list[str], str] = None,
+            external_perm_paths: Optional[Mapping[str, Optional[str]]] = None,
             collater = None,
             **kwargs
         ):
@@ -63,7 +65,8 @@ class DataModule(pl.LightningDataModule):
 
             'perm_prob_sampler': perm_prob_sampler,
             'val_top_k': max(val_top_ks), 'test_top_k': max(test_top_ks),
-            'perm_types': perm_types
+            'perm_types': perm_types,
+            'external_perm_paths': external_perm_paths,
         }
 
         self.train_dataset: DatasetModule | None
@@ -90,15 +93,41 @@ class DataModule(pl.LightningDataModule):
         return self.dataloader(self.valid_dataset)
 
     def test_dataloader(self):
-        return setup_dataloader(
-            self.test_dataset, 
-            self.collater,
+        return DataLoader(
+            dataset=self.test_dataset,
+            collate_fn=self.collater,
             batch_size=self.batch_size,
-            num_workers=self.num_workers,
-            shuffle=True,
-            sampler_cfg=None
+            num_workers=0,
+            shuffle=False,
+            sampler=ExactDistributedTestSampler(self.test_dataset),
+            pin_memory=True,
         )
-        return self.dataloader(self.test_dataset)
+
+
+class ExactDistributedTestSampler(DistributedSampler):
+    """Shard test indices across ranks without shuffling or padding."""
+
+    def __init__(self, dataset):
+        if dist.is_available() and dist.is_initialized():
+            rank = dist.get_rank()
+            world_size = dist.get_world_size()
+        else:
+            rank = 0
+            world_size = 1
+        super().__init__(
+            dataset,
+            num_replicas=world_size,
+            rank=rank,
+            shuffle=False,
+            drop_last=False,
+        )
+
+    def __iter__(self):
+        return iter(range(self.rank, len(self.dataset), self.num_replicas))
+
+    def __len__(self):
+        remaining = len(self.dataset) - self.rank
+        return max(0, (remaining + self.num_replicas - 1) // self.num_replicas)
 
 def setup_dataloader(
         ds: DatasetModule, 
@@ -114,6 +143,5 @@ def setup_dataloader(
             collate_fn=collater, batch_size=batch_size,
             num_workers=num_workers, shuffle=shuffle, pin_memory=True
         )
-
 
 

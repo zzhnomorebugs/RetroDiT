@@ -21,6 +21,9 @@ canonicalize: True
 
 
 perm_types: ['all'] # contain: 'all' | 'formed_bonds','broken_bonds', 'bond_order_changes', 'charge_changes','h_count_changes','chirality_changes', 'aromatic_changes','hybridization_changes'
+external_perm_paths:
+  val: null
+  test: null
 
 perm_prob_sampler:
   _target_: src.data.ProbSampler

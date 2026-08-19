@@ -3,7 +3,7 @@ import json
 
 from rdkit import Chem
 from functools import partial
-from typing import Literal, Optional, Sequence, Any, Union
+from typing import Mapping, Literal, Optional, Sequence, Any, Union
 
 import torch
 
@@ -34,6 +34,7 @@ class DatasetModule(InMemoryDataset):
             perm_prob_sampler: partial[ProbSampler] = None,
             val_top_k: int = None, test_top_k: int = None,
             perm_types: Union[list[str], str] = None,
+            external_perm_paths: Optional[Mapping[str, Optional[str]]] = None,
             **kwargs
         ):
         self.set_stage(stage)
@@ -48,6 +49,7 @@ class DatasetModule(InMemoryDataset):
         self.shuffle_order = shuffle_order
         self.canonicalize = canonicalize
         self.dn_last = dn_last
+        self.external_perm_paths = external_perm_paths
 
         super().__init__(root=root)
         
@@ -212,16 +214,19 @@ class DatasetModule(InMemoryDataset):
             'aromatic_changes',
             'hybridization_changes'
         ]
-        if perm_types is None:
+        external_path = self._external_permutation_path()
+        if external_path is not None:
+            permutations_types, perm_types = self._load_external_permutations(
+                external_path
+            )
+        elif isinstance(perm_types, str):
+            permutations_types, perm_types = self._load_external_permutations(
+                perm_types
+            )
+        elif perm_types is None:
             return None
-        if len(perm_types) == 0: 
+        elif len(perm_types) == 0:
             return None
-        
-        if isinstance(perm_types, str):
-            assert self.stage == 'test'
-            permutations_types = self.load_json(perm_types)
-            perm_types = list(permutations_types.keys())
-
         else:
             if os.path.exists(self.permutation_path):
                 permutations_types: dict[str, dict[str, dict[str, float]]] = \
@@ -263,6 +268,36 @@ class DatasetModule(InMemoryDataset):
                             existing_feat_freq[key] = value
         
         return merged_dict    
+
+    def _external_permutation_path(self) -> str | None:
+        paths = self.external_perm_paths
+        if paths is None:
+            return None
+        if not isinstance(paths, Mapping):
+            paths = dict(paths)
+        keys = ('val', 'valid') if self.stage == 'val' else (self.stage,)
+        for key in keys:
+            path = paths.get(key)
+            if path:
+                return str(path)
+        return None
+
+    def _load_external_permutations(
+            self, path: str
+        ) -> tuple[dict[str, dict[str, dict[str, float]]], list[str]]:
+        permutations_data = self.load_json(path)
+        if not permutations_data:
+            return {}, []
+
+        first_value = next(iter(permutations_data.values()))
+        if isinstance(first_value, dict) and first_value:
+            nested_first_value = next(iter(first_value.values()))
+            if isinstance(nested_first_value, dict):
+                # Legacy schema: {perm_type: {smiles: {perm: score}}}
+                return permutations_data, list(permutations_data.keys())
+
+        # Direct TorchDrug export: {smiles: {perm: score}}
+        return {'pred_perm': permutations_data}, ['pred_perm']
 
 
 

@@ -21,6 +21,7 @@ checkpoints/
 data/**/processed*
 data/**/*.pt
 data/**/*.pkl
+data/graph_vocab.json
 
 # OS / editor
 .DS_Store

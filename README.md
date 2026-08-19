@@ -1,4 +1,4 @@
-> **IMPORTANT — Documentation disclaimer:** Supplementary documentation in this repository (including files under `docs/` and related auxiliary guides) was **produced with AI assistance** and is **still being double-checked** for accuracy and completeness. **The code is correct** and, **once the required datasets are downloaded and prepared**, the documented workflows **should run successfully**. We have **already included** the GNN-predicted reaction-center JSON under `data/` (e.g. `data/uspto_50k/test_json/pred_rc_uspto50k.json`, referenced as `data.perm_types` in `scripts/dit_uspto_50k_rc_all_sampling_pred.sh`); documentation for **running GNN prediction yourself** is **still being added** to the code summary. We will **update this repository later this month** to streamline setup and make reproduction **easier**.
+> **IMPORTANT — Documentation disclaimer:** Supplementary documentation in this repository (including files under `docs/` and related auxiliary guides) was produced with AI assistance and is still being checked for accuracy and completeness. The reaction-center predictor and its isolated TorchDrug environment are now included under `rc_prediction/`; see `rc_prediction/README.md` before generating a new prediction file.
 
 ---
 
@@ -29,6 +29,7 @@ Coupled with **Discrete Flow Matching**, this approach decouples training from s
 .
 ├── src/          # Core training, sampling, and evaluation entrypoints
 ├── configs/      # Hydra configurations for experiments, data, and models
+├── rc_prediction/ # Isolated TorchDrug reaction-center predictor
 ├── scripts/      # Ready-to-use launch scripts for common experiments
 └── docs/         # Detailed documentation (setup, data, reproducibility)
 ```
@@ -45,6 +46,10 @@ conda activate retrodit
 ```
 
 If you use a different environment name, activate it explicitly. See `docs/installation.md` for details.
+
+Reaction-center prediction uses a separate Python 3.10 / TorchDrug environment
+and cannot be run in the RetroDiT training environment. See
+`rc_prediction/README.md` before producing a new RC JSON file.
 
 ### 2. Data Preparation
 
@@ -88,6 +93,28 @@ bash scripts/dit_uspto_50k_rc_all_sampling_pred.sh
 ```
 
 Pre-trained checkpoints (when released): `docs/checkpoints_and_models.md`.
+
+### Three-seed benchmark
+
+The reproducibility benchmark uses seeds 0, 1, and 42. RC prediction runs on one
+NVIDIA H20 per seed; RetroDiT training and sampling run on eight H20 GPUs per seed. The
+fixed RC export policy is strict root top-7, temperature 1.25, and split-edge
+aggregation. USPTO-50K preprocessing, training, and sampling all explicitly use
+`n_dummy=10`. Scripts are under `scripts/experiments/seed_benchmark/`.
+
+Deduplicated top-k exact-match accuracy on the 4,944-example USPTO-50K test set
+is reported in percent. Mean and sample standard deviation use the three seeds
+(`n=3`, standard-deviation denominator `n-1`).
+
+| Top-k | Seed 0 | Seed 1 | Seed 42 | Mean ± std |
+| ---: | ---: | ---: | ---: | ---: |
+| 1 | 59.69 | 60.58 | 61.35 | 60.54 ± 0.83 |
+| 3 | 81.33 | 82.56 | 82.48 | 82.13 ± 0.69 |
+| 5 | 87.10 | 87.54 | 87.48 | 87.37 ± 0.24 |
+| 10 | 90.94 | 91.16 | 91.02 | 91.04 ± 0.11 |
+| 20 | 92.23 | 92.62 | 92.35 | 92.40 ± 0.20 |
+| 50 | 92.52 | 92.96 | 92.76 | 92.75 ± 0.22 |
+| 100 | 92.54 | 92.96 | 92.76 | 92.75 ± 0.21 |
 
 ## Reproducibility
 

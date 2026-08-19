@@ -28,6 +28,21 @@ For each reported run, save:
 - checkpoint path
 - evaluation metric summary
 
+## Three-seed USPTO-50K benchmark
+
+The reference repeated experiment uses seeds `0`, `1`, and `42`:
+
+- RC predictor: one GPU per seed
+- RetroDiT training: eight GPUs per seed
+- RetroDiT sampling: eight GPUs per seed
+- USPTO-50K `n_dummy`: `10` for preprocessing, training, and sampling
+- RC policy: strict root top-7, temperature 1.25, split-edge aggregation
+- reported uncertainty: sample standard deviation across the three seeds
+
+Run scripts and the machine-readable summarizer are in
+`scripts/experiments/seed_benchmark/`. USPTO-Full is intentionally excluded
+from this repeated experiment.
+
 ## Notes
 
 Training/evaluation outcomes can vary with hardware, distributed settings, and software versions.

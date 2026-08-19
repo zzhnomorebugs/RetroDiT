@@ -13,7 +13,18 @@ ${PROJECT_ROOT}/data
 - USPTO-50K related files under `data/uspto_50k`
 - USPTO-Full related files under `data/uspto_full`
 
-Use filenames expected by current Hydra configs and loader code.
+For USPTO-50K reproduction, place the mapped reaction CSV files at:
+
+```text
+data/uspto_50k/raw/raw_train.csv
+data/uspto_50k/raw/raw_val.csv
+data/uspto_50k/raw/raw_test.csv
+```
+
+Each CSV must contain `reactants>reagents>production` and `class`; reaction
+SMILES must retain atom maps. The three-seed benchmark in this repository only
+reproduces USPTO-50K. USPTO-Full support remains available but is not part of
+that benchmark.
 
 ## Processed Artifacts
 
